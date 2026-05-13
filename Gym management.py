@@ -128,7 +128,8 @@ choose an action:
             for member in members:
                 time.sleep(3)
                 member.print_info()
-            time.sleep(8)
+                exit = input('Press enter to continue')
+
         else:
             print('Sorry, There is no member to display')
             time.sleep(2)
