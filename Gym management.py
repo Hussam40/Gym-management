@@ -1,150 +1,108 @@
 import os
 import time
 import string
+
 def clear_screen():
     os.system('cls' if os.name == 'nt' else 'clear')
 
-class Gym:
-    def __init__ (self, first_name, last_name, id, membership):
-        self.first_name = first_name
-        self.last_name = last_name
-        self.id = id
-        self.membership = membership
-    
-    def print_info(self):
-        print(f'Member first name: {self.first_name}')
-        print(f'Member last name: {self.last_name}')
-        print(f'Member ID: {self.id}')
-        print(f'Member membership: {self.membership}')
-        print('_' * 20)
+class Member:
+    def __init__(self, f_name, l_name, m_id, status):
+        self.f_name = f_name
+        self.l_name = l_name
+        self.m_id = m_id
+        self.status = status
 
-def new_member():
-    first_name = input('Enter your first name: ')
-    last_name = input('Enter your last name: ')
-    
-    while True:
-        id = input('Enter your ID: ')
-        if id not in string.digits:
-            print('Please enter a number')
-            continue
-        else:
-            break
-    
-    while True:
-        membership = input('Is your membership vaild(Yes, No)? ').lower()
-        if membership not in ['yes', 'no']:
-            print('Please enter Yes or No')
-            continue
-        
-        if membership == 'yes':
-            membership = 'Membership is vaild'
-        
-        else:
-            membership = 'Mmebership has expired'
-        break
-    return Gym(first_name, last_name, id, membership)
+    def print_card(self):
+        print(f"[{self.m_id}] Name: {self.f_name} {self.l_name}")
+        print(f"      Status: {self.status}")
+        print("-" * 35)
 
-def search_for_member(members):
-    time.sleep(1)
-    clear_screen()
-    print('''
-Search by:\n
-1. Mmeber first name
-2. Member ID
-3. Member membership\n''' )
-    choice = input('Enter your choice: ')
+class HussamGym:
+    def __init__(self):
+        self.members_list = []
 
-    found_members = []
-
-    if choice == '1':
-        first_name = input('Enter the member name: ')
-        for x in members:
-            if x.first_name == first_name:
-                found_members.append(x)
-    
-    elif choice == '2':
-        id = input('Enter the ID: ')
-        for x in members:
-            if x.id == id:
-                found_members.append(x)
-            
-    elif choice == '3':
-        membership = input('Enter the membership(Active , Expired): ').lower()
-        for x in members:
-            if membership == 'active':
-                 if x.membership == 'Membership is vaild':
-                   found_members.append(x)
-
-            elif membership == 'expired':
-                if x.membership == 'Mmebership has expired':
-                 found_members.append(x)
-    
-    else:
-        print('\nError, please choose from the options!')
-        time.sleep(2)
-   
-    if found_members:
+    def register_member(self):
         clear_screen()
-        print('Found member...\n')
-        for x in found_members:
-            time.sleep(3)
-            x.print_info()
-        print('Searching finished.')
-        time.sleep(8)
+        print("--- New Membership Form ---")
+        f_name = input("Enter first name: ").strip().capitalize()
+        l_name = input("Enter last name: ").strip().capitalize()
         
-    else:
-        print('\nMember did not found!')
+        while True:
+            m_id = input("Assign Member ID (numbers): ").strip()
+            if m_id.isdigit():
+                break
+            print("Error: ID must be numeric.")
+
+        print("\nSelect Status:")
+        print("1) Active")
+        print("2) Inactive")
+        stat_choice = input("Choice (default 1): ")
+        status = "Active" if stat_choice != '2' else "Inactive"
+
+        new_mem = Member(f_name, l_name, m_id, status)
+        self.members_list.append(new_mem)
+        
+        print(f"\nSuccess! {f_name} is now a member.")
         time.sleep(2)
 
-
-members = []
-
-while True:
-    clear_screen()
-    print('''
-| Welcome to members management |
-          
-choose an action:
-          
-1. Add a member
-2. Display all members
-3. Search for member
-4. Exit''')
-    
-    choice = input('\nEnter your choice: ')
-
-    if choice == '1':
-        time.sleep(1)
+    def display_directory(self):
         clear_screen()
-        members.append(new_member())
-        print('\nMember added successfully!')
-        time.sleep(2)
-    
-    elif choice == '2':
-        if members:
-            time.sleep(1)
+        if not self.members_list:
+            print("The gym roster is currently empty.")
+        else:
+            print(f"GYM DIRECTORY - {len(self.members_list)} MEMBERS\n" + "="*35)
+            for m in self.members_list:
+                m.print_card()
+        input("\nPress Enter to return...")
+
+    def find_member(self):
+        clear_screen()
+        if not self.members_list:
+            print("No members to search.")
+            time.sleep(2)
+            return
+
+        query = input("Search by Name, ID, or Status: ").lower()
+        results = [m for m in self.members_list if 
+                   query in m.f_name.lower() or 
+                   query in m.l_name.lower() or 
+                   query == m.m_id or 
+                   query == m.status.lower()]
+        
+        print("\n--- Search Results ---")
+        if results:
+            for m in results:
+                m.print_card()
+        else:
+            print("No matching member found.")
+        input("\nPress Enter to continue...")
+
+    def main_menu(self):
+        while True:
             clear_screen()
-            print('Displaying all members...\n')
-            for member in members:
-                time.sleep(3)
-                member.print_info()
-                exit = input('Press enter to continue')
+            print("      HUSSAM FITNESS CLUB      ")
+            print("===============================")
+            print("1) Register New Member")
+            print("2) View Member List")
+            print("3) Search Database")
+            print("4) Exit System")
+            print("===============================")
+            
+            cmd = input("Select Option: ")
 
-        else:
-            print('Sorry, There is no member to display')
-            time.sleep(2)
-    
-    elif choice == '3':
-        if members:
-            search_for_member(members)
-        else:
-            print('\nSorry, There is no members to search!')
-            time.sleep(2)
+            if cmd == '1':
+                self.register_member()
+            elif cmd == '2':
+                self.display_directory()
+            elif cmd == '3':
+                self.find_member()
+            elif cmd == '4':
+                print("\nShutting down gym system...")
+                break
+            else:
+                print("\nInvalid selection!")
+                time.sleep(1)
 
-    elif choice == '4':
-        print('\nExiting...')
-        break
-
-    else:
-        print('\nError, Please choose from the options!')
-        time.sleep(3)
+if __name__ == "__main__":
+    gym = HussamGym()
+    gym.main_menu()
